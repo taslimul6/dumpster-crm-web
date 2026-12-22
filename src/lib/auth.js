@@ -27,6 +27,7 @@ export const auth = betterAuth({
       // `input: false` means no sign-up or profile update can set the role.
       role: { type: "string", required: false, defaultValue: "customer", input: false },
       phone: { type: "string", required: false },
+      address: { type: "string", required: false },
     },
   },
   hooks: {

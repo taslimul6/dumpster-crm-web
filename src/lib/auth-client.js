@@ -4,6 +4,6 @@ import { inferAdditionalFields, jwtClient } from "better-auth/client/plugins";
 export const authClient = createAuthClient({
   plugins: [
     jwtClient(),
-    inferAdditionalFields({ user: { role: { type: "string", input: false }, phone: { type: "string" } } }),
+    inferAdditionalFields({ user: { role: { type: "string", input: false }, phone: { type: "string" }, address: { type: "string" } } }),
   ],
 });
