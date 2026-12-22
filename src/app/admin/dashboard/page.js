@@ -1,7 +1,7 @@
-import { AdminPanel } from "./admin-panel";
+import { Overview } from "./overview";
 
-export const metadata = { title: "Admin" };
+export const metadata = { title: "Admin dashboard" };
 
 export default function Page() {
-  return <AdminPanel />;
+  return <Overview />;
 }
