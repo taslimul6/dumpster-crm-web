@@ -57,7 +57,7 @@ function CollectForm({ request, onSave }) {
         <Field key={i.category} label={`${i.name}: actual weight (kg)`} name={`kg-${i.category}`} type="number" min="0" step="0.01" required />
       ))}
       <Field label="Collection date" name="collectedDate" type="date" required max={today()} defaultValue={today()} />
-      <Field label="Proof image (optional)" type="file" accept="image/*" onChange={(e) => choose(e.target.files[0])} />
+      <Field label="Proof image (optional)" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => choose(e.target.files[0])} />
       <Field label="Collection notes (optional)" name="notes" as="textarea" rows={2} maxLength={500} className="sm:col-span-2" />
       {problem && <p role="alert" className="text-sm text-destructive sm:col-span-2">{problem}</p>}
       <div><Button type="submit">Save collection</Button></div>
@@ -97,20 +97,20 @@ export function Manage() {
         </div>
       </section>
 
-      <table className="w-full text-left text-sm">
+      <table className="stack w-full text-left text-sm">
         <thead className="bg-muted"><tr>{["Category", "Estimated kg", "Actual kg", "Saved price", "Amount"].map((h) => <th key={h} className="p-2">{h}</th>)}</tr></thead>
         <tbody>
           {r.items.map((i) => (
             <tr key={i.category} className="border-t align-top">
-              <td className="p-2">
+              <td data-label="Category" className="p-2">
                 {i.name}
                 {i.description && <p className="text-muted-foreground">{i.description}</p>}
                 {i.image && <Image src={i.image} alt={`${i.name} photo`} width={120} height={90} unoptimized className="mt-1 rounded" />}
               </td>
-              <td className="p-2">{i.estimatedKg}</td>
-              <td className="p-2">{i.actualKg ?? "—"}</td>
-              <td className="p-2">{taka(i.unitPrice)}</td>
-              <td className="p-2">{i.actualKg != null ? taka(i.actualKg * i.unitPrice) : "—"}</td>
+              <td data-label="Estimated kg" className="p-2">{i.estimatedKg}</td>
+              <td data-label="Actual kg" className="p-2">{i.actualKg ?? "—"}</td>
+              <td data-label="Saved price" className="p-2">{taka(i.unitPrice)}</td>
+              <td data-label="Amount" className="p-2">{i.actualKg != null ? taka(i.actualKg * i.unitPrice) : "—"}</td>
             </tr>
           ))}
         </tbody>

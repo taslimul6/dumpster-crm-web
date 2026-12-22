@@ -37,20 +37,20 @@ export function Payments() {
       {payments.items?.length === 0 && <p className="text-sm text-muted-foreground">No payments yet.</p>}
       {payments.items?.length > 0 && (
         <div className="overflow-x-auto rounded-xl border">
-          <table className="w-full min-w-[720px] text-left text-sm">
+          <table className="stack w-full text-left text-sm">
             <thead className="bg-muted">
               <tr>{["Request", "Transaction ID", "Amount", "Method", "Date", "Status", ""].map((h) => <th key={h} className="p-3">{h}</th>)}</tr>
             </thead>
             <tbody>
               {payments.items.map((p) => (
                 <tr key={p.transactionId} className="border-t">
-                  <td className="p-3">{p.requestNumber}</td>
-                  <td className="p-3">{p.transactionId}</td>
-                  <td className="p-3">{taka(p.amount)}</td>
-                  <td className="p-3">{p.method}</td>
-                  <td className="p-3">{date(p.paidAt || p.createdAt)}</td>
-                  <td className="p-3"><StatusBadge status={p.status} /></td>
-                  <td className="p-3"><Button variant="outline" size="sm" onClick={() => setOpen(p)}>View details</Button></td>
+                  <td data-label="Request" className="p-3">{p.requestNumber}</td>
+                  <td data-label="Transaction ID" className="p-3">{p.transactionId}</td>
+                  <td data-label="Amount" className="p-3">{taka(p.amount)}</td>
+                  <td data-label="Method" className="p-3">{p.method}</td>
+                  <td data-label="Date" className="p-3">{date(p.paidAt || p.createdAt)}</td>
+                  <td data-label="Status" className="p-3"><StatusBadge status={p.status} /></td>
+                  <td data-label="" className="p-3"><Button variant="outline" size="sm" onClick={() => setOpen(p)}>View details</Button></td>
                 </tr>
               ))}
             </tbody>

@@ -128,3 +128,44 @@
     @apply font-sans;
   }
 }
+
+/* Saving or paying: spinner on top, buttons blocked until the server answers. */
+body.saving::after {
+  content: "";
+  position: fixed;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 100;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 3px solid var(--muted);
+  border-top-color: var(--primary);
+  border-radius: 9999px;
+  animation: spin 0.8s linear infinite;
+}
+body.saving button {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+/* On phones, data tables turn into stacked cards instead of scrolling sideways. */
+@media (max-width: 767px) {
+  table.stack,
+  table.stack tbody,
+  table.stack tr,
+  table.stack td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  table.stack thead {
+    display: none;
+  }
+  table.stack td {
+    overflow-wrap: anywhere;
+  }
+  table.stack td[data-label]:not([data-label=""])::before {
+    content: attr(data-label) ": ";
+    font-weight: 600;
+  }
+}
