@@ -1,0 +1,53 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { DataState } from "@/components/data-state";
+import { StatusBadge } from "@/components/status-badge";
+import { Button } from "@/components/ui/button";
+import { date, taka } from "@/lib/status";
+import { useApiData } from "@/lib/use-api-data";
+
+export function Payments() {
+  const payments = useApiData("/payments");
+  const [open, setOpen] = useState(null);
+
+  return (
+    <>
+      <h1 className="text-2xl font-bold">Payment history</h1>
+      <DataState store={payments} />
+      {payments.items?.length === 0 && <p className="text-sm text-muted-foreground">No payments yet.</p>}
+      {payments.items?.length > 0 && (
+        <div className="overflow-x-auto rounded-xl border">
+          <table className="w-full min-w-[720px] text-left text-sm">
+            <thead className="bg-muted">
+              <tr>{["Request", "Transaction ID", "Amount", "Method", "Date", "Status", ""].map((h) => <th key={h} className="p-3">{h}</th>)}</tr>
+            </thead>
+            <tbody>
+              {payments.items.map((p) => (
+                <tr key={p.transactionId} className="border-t">
+                  <td className="p-3">{p.requestNumber}</td>
+                  <td className="p-3">{p.transactionId}</td>
+                  <td className="p-3">{taka(p.amount)}</td>
+                  <td className="p-3">{p.method}</td>
+                  <td className="p-3">{date(p.paidAt)}</td>
+                  <td className="p-3"><StatusBadge status={p.status} /></td>
+                  <td className="p-3"><Button variant="outline" size="sm" onClick={() => setOpen(p)}>View details</Button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {open && (
+        <section className="rounded-xl border p-4 text-sm">
+          <h2 className="mb-2 font-semibold">Transaction {open.transactionId}</h2>
+          <p>Amount: {taka(open.amount)} ({open.method})</p>
+          <p>Paid: {new Date(open.paidAt).toLocaleString("en-GB")}</p>
+          <p>Request: <Link href={`/dashboard/requests/${open.requestId}`} className="text-primary underline">{open.requestNumber}</Link></p>
+          <Button variant="ghost" size="sm" className="mt-2" onClick={() => setOpen(null)}>Close</Button>
+        </section>
+      )}
+    </>
+  );
+}
