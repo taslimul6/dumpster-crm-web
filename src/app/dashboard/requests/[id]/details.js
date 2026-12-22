@@ -5,11 +5,11 @@ import Image from "next/image";
 import { useParams } from "next/navigation";
 import { DataState } from "@/components/data-state";
 import { Field } from "@/components/field";
+import { RecyclingList } from "@/components/recycling-list";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { CANCELLABLE, date, SLOT_LABELS, statusLabel, STATUSES, taka } from "@/lib/status";
 import { useApiData } from "@/lib/use-api-data";
-import { useCategories } from "@/lib/use-categories";
 
 const FLOW = STATUSES.filter((s) => s !== "CANCELLED");
 
@@ -32,7 +32,6 @@ function Timeline({ request }) {
 export function Details() {
   const { id } = useParams();
   const store = useApiData(`/requests/${encodeURIComponent(id)}`);
-  const { nameOf } = useCategories();
   const [method, setMethod] = useState("Cash");
   const r = store.items;
   if (!r) return <DataState store={store} />;
@@ -40,7 +39,8 @@ export function Details() {
   const rows = [
     ["Request number", r.requestNumber],
     ["Pickup address", `${r.address}, ${r.area}`],
-    [r.collector ? "Scheduled pickup date" : "Preferred pickup date", `${date(r.pickupDate)}, ${SLOT_LABELS[r.timeSlot]}`],
+    ["Preferred pickup date", `${date(r.pickupDate)}, ${SLOT_LABELS[r.timeSlot]}`],
+    ["Scheduled pickup date", r.scheduledDate ? `${date(r.scheduledDate)}, ${SLOT_LABELS[r.scheduledSlot]}` : "Not scheduled yet"],
     ["Assigned operator", r.collector ? `${r.collector}${r.collectorPhone ? ` (${r.collectorPhone})` : ""}` : "Not assigned yet"],
     ["Estimated weight", `${r.estimatedKg} kg`],
     ["Actual collected weight", r.actualKg != null ? `${r.actualKg} kg` : "Not collected yet"],
@@ -75,14 +75,14 @@ export function Details() {
           </section>
           <section>
             <h2 className="mb-2 font-semibold">Recycling summary</h2>
-            {r.sorting.length ? (
-              <ul className="space-y-1 text-sm">
-                {r.sorting.map((s) => <li key={s.category}>{nameOf(s.category)}: {s.recycledKg} kg recycled, {s.disposedKg} kg disposed</li>)}
-                <li className="font-medium text-primary">You earned {r.points} points.</li>
-              </ul>
-            ) : <p className="text-sm text-muted-foreground">Available after your waste is sorted.</p>}
+            {r.recycling.length ? (
+              <>
+                <RecyclingList entries={r.recycling} />
+                {r.status === "COMPLETED" && <p className="mt-2 text-sm font-medium text-primary">You earned {r.points} points.</p>}
+              </>
+            ) : <p className="text-sm text-muted-foreground">Available after payment, once your waste is processed.</p>}
           </section>
-          {r.finalFee != null && r.paymentStatus === "UNPAID" && (
+          {r.status === "AWAITING_PAYMENT" && (
             <section className="space-y-3 rounded-xl border p-4">
               <h2 className="font-semibold">Pay {taka(r.finalFee)}</h2>
               <p className="text-sm text-muted-foreground">Demo payment: no real money is charged.</p>

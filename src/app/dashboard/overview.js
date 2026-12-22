@@ -29,8 +29,8 @@ export function Overview() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard icon={Files} label="Total requests" value={list.length} />
         <StatCard icon={Clock} tone="bg-amber-100 text-amber-700" label="Pending requests" value={count("REQUESTED", "APPROVED")} />
-        <StatCard icon={CalendarCheck} tone="bg-blue-100 text-blue-700" label="Scheduled pickups" value={count("SCHEDULED", "IN_PROGRESS")} />
-        <StatCard icon={CheckCircle2} tone="bg-green-100 text-green-700" label="Completed collections" value={count("COLLECTED", "SORTED")} />
+        <StatCard icon={CalendarCheck} tone="bg-blue-100 text-blue-700" label="Scheduled pickups" value={count("ASSIGNED", "SCHEDULED")} />
+        <StatCard icon={CheckCircle2} tone="bg-green-100 text-green-700" label="Completed collections" value={count("COLLECTED", "AWAITING_PAYMENT", "PAID", "COMPLETED")} />
         <StatCard icon={Scale} tone="bg-violet-100 text-violet-700" label="Total waste collected" value={`${kg.toFixed(1)} kg`} />
         <StatCard icon={Wallet} tone="bg-teal-100 text-teal-700" label="Total amount paid" value={taka(paid)} />
       </div>

@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { Field } from "@/components/field";
 import { Protected } from "@/components/protected";
-import { SortingForm } from "@/components/sorting-form";
+import { RecyclingList } from "@/components/recycling-list";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
-import { CANCELLABLE, STATUSES, statusLabel } from "@/lib/status";
+import { CANCELLABLE, STATUSES, statusLabel, taka } from "@/lib/status";
 import { useApiData } from "@/lib/use-api-data";
 import { useCategories } from "@/lib/use-categories";
 import { Operators } from "./operators";
@@ -17,12 +17,12 @@ function ScheduleForm({ request, operators, run }) {
     <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => {
       e.preventDefault();
       const operatorId = new FormData(e.currentTarget).get("operatorId");
-      run(`/admin/requests/${request._id}`, { method: "PATCH", body: { status: "SCHEDULED", operatorId } });
+      run(`/admin/requests/${request._id}`, { method: "PATCH", body: { status: "ASSIGNED", operatorId } });
     }}>
       <Field label="Operator" name="operatorId" as="select" required>
         {operators.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
       </Field>
-      <Button type="submit">Assign and schedule</Button>
+      <Button type="submit">Assign operator</Button>
     </form>
   );
 }
@@ -49,7 +49,7 @@ function Content() {
       {(requests.error || reports.error) && <p role="alert" className="text-destructive">{requests.error || reports.error}</p>}
 
       <div className="grid gap-4 sm:grid-cols-4">
-        {["REQUESTED", "SCHEDULED", "COLLECTED", "SORTED"].map((s) => (
+        {["REQUESTED", "SCHEDULED", "COLLECTED", "COMPLETED"].map((s) => (
           <div key={s} className="rounded-xl border p-4">
             <p className="text-2xl font-bold text-primary">{count(s)}</p>
             <p className="text-sm capitalize text-muted-foreground">{statusLabel(s)}</p>
@@ -81,8 +81,8 @@ function Content() {
                 {r.collector && <p>Operator: {r.collector}</p>}
                 {r.status === "REQUESTED" && <Button onClick={() => update("APPROVED")}>Approve</Button>}
                 {r.status === "APPROVED" && <ScheduleForm request={r} operators={operators.items || []} run={requests.run} />}
-                {r.status === "COLLECTED" && <SortingForm request={r}
-                    onSave={(items) => requests.run(`/admin/requests/${r._id}/sorting`, { method: "POST", body: { items } })} />}
+                {r.finalFee != null && <p>Actual {r.actualKg} kg · final fee {taka(r.finalFee)}</p>}
+                {r.recycling?.length > 0 && <RecyclingList entries={r.recycling} />}
                 {CANCELLABLE.includes(r.status) && (
                   <Button variant="outline" size="sm" onClick={() => update("CANCELLED")}>Cancel request</Button>
                 )}
