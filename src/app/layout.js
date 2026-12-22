@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Geist } from "next/font/google";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
@@ -15,7 +16,10 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${geist.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <Navbar />
+        {/* usePathname in the navbar needs a boundary on dynamic routes */}
+        <Suspense fallback={<div className="h-16 border-b" />}>
+          <Navbar />
+        </Suspense>
         <main className="flex-1">{children}</main>
         <Footer />
       </body>
