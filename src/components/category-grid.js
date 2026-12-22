@@ -1,33 +1,43 @@
+import { Suspense } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { categories } from "@/lib/data";
+import { getCategories } from "@/lib/categories";
 
-const tones = {
-  organic: "bg-lime-100 text-lime-700",
-  plastic: "bg-sky-100 text-sky-700",
-  paper: "bg-amber-100 text-amber-700",
-  glass: "bg-teal-100 text-teal-700",
-  metal: "bg-slate-200 text-slate-700",
-  "e-waste": "bg-violet-100 text-violet-700",
-  hazardous: "bg-rose-100 text-rose-700",
-};
-
-export function CategoryGrid() {
+async function Cards({ detailed }) {
+  const categories = await getCategories();
+  if (!categories?.length) {
+    return <p className="text-center text-muted-foreground">Waste categories are not available right now.</p>;
+  }
   return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-      {categories.map(({ slug, name, summary, icon: Icon }) => (
-        <Link key={slug} href={`/categories/${slug}`}
-          className="group flex flex-col rounded-2xl border bg-card p-6 transition hover:-translate-y-1 hover:border-primary hover:shadow-lg">
-          <span className={`grid size-12 place-items-center rounded-xl ${tones[slug]}`}>
-            <Icon className="size-6" aria-hidden />
-          </span>
-          <h3 className="mt-4 font-semibold">{name}</h3>
-          <p className="mt-1 flex-1 text-sm text-muted-foreground">{summary}</p>
-          <span className="mt-4 flex items-center gap-1 text-sm font-medium text-primary">
-            Sorting guide <ArrowRight className="size-4 transition group-hover:translate-x-1" aria-hidden />
-          </span>
-        </Link>
+    <div className={`grid gap-5 sm:grid-cols-2 ${detailed ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
+      {categories.map((c) => (
+        <article key={c.slug} className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition hover:-translate-y-1 hover:shadow-lg">
+          <Image src={c.image} alt={`${c.name} waste`} width={320} height={200} unoptimized className="h-auto w-full" />
+          <div className="flex flex-1 flex-col gap-2 p-5">
+            <h3 className="font-semibold">{c.name}</h3>
+            <p className="text-sm text-muted-foreground">{c.description}</p>
+            {detailed && (
+              <>
+                <p className="text-sm"><strong>Accepted:</strong> {c.examples.join(", ")}</p>
+                {c.pricePerKg != null && <p className="text-sm font-semibold text-primary">৳{c.pricePerKg} per kg</p>}
+              </>
+            )}
+            <Link href={`/waste-categories/${c.slug}`} className="mt-auto flex items-center gap-1 pt-2 text-sm font-medium text-primary">
+              Learn more <span className="sr-only">about {c.name}</span>
+              <ArrowRight className="size-4 transition group-hover:translate-x-1" aria-hidden />
+            </Link>
+          </div>
+        </article>
       ))}
     </div>
+  );
+}
+
+export function CategoryGrid({ detailed = false }) {
+  return (
+    <Suspense fallback={<p className="text-center text-muted-foreground">Loading categories…</p>}>
+      <Cards detailed={detailed} />
+    </Suspense>
   );
 }

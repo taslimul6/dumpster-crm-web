@@ -5,12 +5,13 @@ import { Field } from "@/components/field";
 import { Protected } from "@/components/protected";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
-import { categories, categoryName } from "@/lib/data";
 import { useApiData } from "@/lib/use-api-data";
+import { useCategories } from "@/lib/use-categories";
 
 function Content({ user }) {
   const requests = useApiData("/requests");
   const reports = useApiData("/reports");
+  const { categories, nameOf } = useCategories();
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState("");
   const list = requests.items || [];
@@ -102,7 +103,7 @@ function Content({ user }) {
           {list.map((r) => (
             <li key={r._id} className="rounded-xl border p-4 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <strong>{r.categories.map(categoryName).join(", ")}</strong>
+                <strong>{r.categories.map(nameOf).join(", ")}</strong>
                 <StatusBadge status={r.status} />
               </div>
               <p className="mt-1 text-muted-foreground">{r.pickupDate} · {r.timeSlot} · about {r.estimatedKg} kg · {r.address}</p>

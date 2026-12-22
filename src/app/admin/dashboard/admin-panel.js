@@ -6,8 +6,8 @@ import { Protected } from "@/components/protected";
 import { SortingForm } from "@/components/sorting-form";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
-import { categoryName } from "@/lib/data";
 import { useApiData } from "@/lib/use-api-data";
+import { useCategories } from "@/lib/use-categories";
 import { Operators } from "./operators";
 
 function ScheduleForm({ request, operators, run }) {
@@ -29,6 +29,7 @@ function ScheduleForm({ request, operators, run }) {
 function Content() {
   const requests = useApiData("/admin/requests");
   const reports = useApiData("/admin/reports");
+  const { nameOf } = useCategories();
   const operators = useApiData("/admin/operators");
   const [filter, setFilter] = useState("all");
   const list = requests.items || [];
@@ -72,7 +73,7 @@ function Content() {
                   <strong>{r.userName}</strong>
                   <StatusBadge status={r.status} />
                 </div>
-                <p>{r.categories.map(categoryName).join(", ")} · about {r.estimatedKg} kg</p>
+                <p>{r.categories.map(nameOf).join(", ")} · about {r.estimatedKg} kg</p>
                 <p className="text-muted-foreground">{r.pickupDate} · {r.timeSlot} · {r.address} · {r.phone}</p>
                 {r.notes && <p className="text-muted-foreground">Note: {r.notes}</p>}
                 {r.collector && <p>Operator: {r.collector}</p>}
@@ -99,7 +100,7 @@ function Content() {
             <tbody>
               {Object.entries(totals).map(([slug, t]) => (
                 <tr key={slug} className="border-t">
-                  <td className="p-3">{categoryName(slug)}</td><td className="p-3">{t.recycled.toFixed(1)}</td><td className="p-3">{t.disposed.toFixed(1)}</td>
+                  <td className="p-3">{nameOf(slug)}</td><td className="p-3">{t.recycled.toFixed(1)}</td><td className="p-3">{t.disposed.toFixed(1)}</td>
                 </tr>
               ))}
               {!Object.keys(totals).length && <tr><td className="p-3 text-muted-foreground" colSpan={3}>No sorted waste yet.</td></tr>}

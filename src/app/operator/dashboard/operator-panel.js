@@ -4,11 +4,12 @@ import { Protected } from "@/components/protected";
 import { SortingForm } from "@/components/sorting-form";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
-import { categoryName } from "@/lib/data";
 import { useApiData } from "@/lib/use-api-data";
+import { useCategories } from "@/lib/use-categories";
 
 function Content({ user }) {
   const requests = useApiData("/operator/requests");
+  const { nameOf } = useCategories();
 
   return (
     <div className="mx-auto max-w-4xl space-y-4 px-4 py-10">
@@ -24,7 +25,7 @@ function Content({ user }) {
               <strong>{r.userName}</strong>
               <StatusBadge status={r.status} />
             </div>
-            <p>{r.categories.map(categoryName).join(", ")} · about {r.estimatedKg} kg</p>
+            <p>{r.categories.map(nameOf).join(", ")} · about {r.estimatedKg} kg</p>
             <p className="text-muted-foreground">{r.pickupDate} · {r.timeSlot} · {r.address} · {r.phone}</p>
             {r.notes && <p className="text-muted-foreground">Note: {r.notes}</p>}
             {r.status === "scheduled" && (
