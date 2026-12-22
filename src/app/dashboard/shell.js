@@ -1,6 +1,6 @@
 "use client";
 
-import { CreditCard, LayoutDashboard, ListChecks, Megaphone, PlusCircle, UserRound } from "lucide-react";
+import { Bot, CreditCard, LayoutDashboard, ListChecks, Megaphone, PlusCircle, UserRound } from "lucide-react";
 import { Shell } from "@/components/dashboard-shell";
 
 const links = [
@@ -9,6 +9,7 @@ const links = [
   ["/dashboard/requests", "My requests", ListChecks],
   ["/dashboard/payments", "Payments", CreditCard],
   ["/dashboard/reports", "Report dumping", Megaphone],
+  ["/dashboard/assistant", "Waste assistant", Bot],
   ["/dashboard/profile", "Profile", UserRound],
 ];
 
