@@ -24,7 +24,7 @@ export function Profile() {
   return (
     <>
       <h1 className="text-2xl font-bold">My profile</h1>
-      <p className="text-sm text-muted-foreground">Customer since {date(user.createdAt)}</p>
+      <p className="text-sm text-muted-foreground"><span className="capitalize">{user.role}</span> since {date(user.createdAt)}</p>
       <form onSubmit={submit} className="max-w-lg space-y-4 rounded-2xl border p-5">
         <Field label="Full name" name="name" required defaultValue={user.name} />
         <Field label="Email address" type="email" value={user.email} readOnly disabled />

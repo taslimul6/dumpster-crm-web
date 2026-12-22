@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardList, LayoutDashboard, MapPin, Megaphone, Tags, Users } from "lucide-react";
+import { ClipboardList, LayoutDashboard, MapPin, Megaphone, Tags, Users, UserRound } from "lucide-react";
 import { Shell } from "@/components/dashboard-shell";
 
 const links = [
@@ -10,6 +10,7 @@ const links = [
   ["/admin/operators", "Operators", Users],
   ["/admin/areas", "Areas", MapPin],
   ["/admin/reports", "Dumping reports", Megaphone],
+  ["/admin/profile", "Profile", UserRound],
 ];
 
 export function AdminShell({ children }) {
