@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Notifications } from "@/components/notifications";
 import { Protected } from "@/components/protected";
 
 // Sidebar layout shared by the role dashboards. `links` is [href, label, Icon].
@@ -33,7 +34,10 @@ export function Shell({ role, links, children }) {
                 })}
               </nav>
             </aside>
-            <div className="min-w-0 flex-1 space-y-6 rounded-2xl border bg-card p-5 shadow-sm">{children}</div>
+            <div className="min-w-0 flex-1 space-y-6 rounded-2xl border bg-card p-5 shadow-sm">
+              <Notifications key={pathname} />
+              {children}
+            </div>
           </div>
         </div>
       )}
