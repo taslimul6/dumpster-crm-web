@@ -1,0 +1,59 @@
+import Link from "next/link";
+import { Mail, MapPin, Phone } from "lucide-react";
+import { Logo } from "@/components/logo";
+import { categories, navLinks, site } from "@/lib/data";
+
+function Column({ title, children }) {
+  return (
+    <div>
+      <h2 className="mb-3 text-sm font-semibold">{title}</h2>
+      <ul className="space-y-2 text-sm text-muted-foreground">{children}</ul>
+    </div>
+  );
+}
+
+export function Footer() {
+  return (
+    <footer className="mt-auto border-t bg-muted/50">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="space-y-3">
+          <Logo />
+          <p className="text-sm text-muted-foreground">
+            {site.tagline} We help you dispose of waste properly and recycle more.
+          </p>
+        </div>
+        <Column title="Quick links">
+          {navLinks.map((l) => (
+            <li key={l.href}><Link href={l.href} className="hover:text-primary">{l.label}</Link></li>
+          ))}
+        </Column>
+        <Column title="Waste categories">
+          {categories.map((c) => (
+            <li key={c.slug}><Link href={`/categories/${c.slug}`} className="hover:text-primary">{c.name}</Link></li>
+          ))}
+        </Column>
+        <Column title="Contact us">
+          <li className="flex gap-2"><MapPin className="size-4 shrink-0" aria-hidden />{site.address}</li>
+          <li className="flex gap-2"><Mail className="size-4 shrink-0" aria-hidden />
+            <a href={`mailto:${site.email}`} className="hover:text-primary">{site.email}</a></li>
+          <li className="flex gap-2"><Phone className="size-4 shrink-0" aria-hidden />
+            <a href={`tel:${site.phone.replace(/[^+\d]/g, "")}`} className="hover:text-primary">{site.phone}</a></li>
+          <li className="flex flex-wrap gap-3 pt-2">
+            {site.socials.map((s) => (
+              <a key={s.label} href={s.href} target="_blank" rel="noreferrer" className="hover:text-primary">{s.label}</a>
+            ))}
+          </li>
+        </Column>
+      </div>
+      <div className="border-t">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-4 text-sm text-muted-foreground sm:flex-row sm:justify-between">
+          <p>© 2026 {site.name}. All rights reserved.</p>
+          <div className="flex gap-4">
+            <Link href="/privacy" className="hover:text-primary">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-primary">Terms and Conditions</Link>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
