@@ -1,5 +1,7 @@
 "use client";
 
+import { usePages } from "@/components/use-pages";
+import { confirmAction } from "@/lib/confirm";
 import { useState } from "react";
 import Image from "next/image";
 import { DataState } from "@/components/data-state";
@@ -66,14 +68,17 @@ export function Categories() {
     return ok;
   }
 
+  const paged = usePages(store.items, (c) => c.name);
+
   return (
     <>
       <h1 className="text-2xl font-bold">Waste categories</h1>
       <CategoryForm key={editing?._id || "new"} category={editing} onSave={save} onCancel={() => setEditing(null)} />
       <Message message={store.message} />
+      {paged.search}
       <DataState store={store} />
       <ul className="space-y-2">
-        {store.items?.map((c) => (
+        {paged.rows.map((c) => (
           <li key={c._id} className="rounded-xl border p-3 text-sm">
             <div className="flex flex-wrap items-center gap-3">
               <Image src={c.image} alt="" width={80} height={50} unoptimized className="rounded" />
@@ -82,8 +87,8 @@ export function Categories() {
               </div>
               <StatusBadge status={c.active ? "ACTIVE" : "INACTIVE"} />
               <Button size="sm" variant="outline" onClick={() => { setEditing(c); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Edit</Button>
-              <Button size="sm" variant="ghost" className="text-destructive" onClick={() => {
-                if (window.confirm(`Delete ${c.name}? A category already in use will only be deactivated.`)) store.send(`/admin/categories/${c._id}`, "DELETE");
+              <Button size="sm" variant="ghost" className="text-destructive" onClick={async () => {
+                if (await confirmAction(`Delete ${c.name}? A category already in use will only be deactivated.`, "Delete")) store.send(`/admin/categories/${c._id}`, "DELETE");
               }}>Delete</Button>
             </div>
             <details className="mt-2">
@@ -95,6 +100,7 @@ export function Categories() {
           </li>
         ))}
       </ul>
+      {paged.pager}
     </>
   );
 }

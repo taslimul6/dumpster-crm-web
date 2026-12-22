@@ -1,5 +1,7 @@
 "use client";
 
+import { usePages } from "@/components/use-pages";
+import { confirmAction } from "@/lib/confirm";
 import { useState } from "react";
 import Link from "next/link";
 import { DataState } from "@/components/data-state";
@@ -34,6 +36,8 @@ export function Operators() {
     setBusy(false);
   }
 
+  const paged = usePages(store.items, (o) => `${o.name} ${o.email} ${o.phone}`);
+
   return (
     <>
       <h1 className="text-2xl font-bold">Operators</h1>
@@ -49,9 +53,10 @@ export function Operators() {
         </div>
       </form>
       <Message message={store.message} />
+      {paged.search}
       <DataState store={store} />
       <ul className="space-y-2">
-        {store.items?.map((o) => (
+        {paged.rows.map((o) => (
           <li key={o.id} className="flex flex-wrap items-center gap-3 rounded-xl border p-3 text-sm">
             <div className="flex-1">
               <Link href={`/admin/operators/${o.id}`} className="font-semibold text-primary underline">{o.name}</Link>
@@ -61,12 +66,13 @@ export function Operators() {
             <Button size="sm" variant="outline" onClick={() => store.send(`/admin/operators/${o.id}`, "PATCH", { active: !o.active }, "Operator updated.")}>
               {o.active ? "Deactivate" : "Activate"}
             </Button>
-            <Button size="sm" variant="ghost" className="text-destructive" onClick={() => {
-              if (window.confirm(`Delete ${o.name}? An operator with records will only be deactivated.`)) store.send(`/admin/operators/${o.id}`, "DELETE");
+            <Button size="sm" variant="ghost" className="text-destructive" onClick={async () => {
+              if (await confirmAction(`Delete ${o.name}? An operator with records will only be deactivated.`, "Delete")) store.send(`/admin/operators/${o.id}`, "DELETE");
             }}>Delete</Button>
           </li>
         ))}
       </ul>
+      {paged.pager}
     </>
   );
 }

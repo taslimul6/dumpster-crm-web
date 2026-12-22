@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmAction } from "@/lib/confirm";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import { DataState } from "@/components/data-state";
@@ -84,8 +85,8 @@ export function Details() {
           </section>
           {r.status === "AWAITING_PAYMENT" && <PayNow request={r} />}
           {CANCELLABLE.includes(r.status) && (
-            <Button variant="outline" onClick={() => {
-              if (window.confirm("Cancel this request?")) store.run(`/requests/${r._id}/cancel`, { method: "PATCH" });
+            <Button variant="outline" onClick={async () => {
+              if (await confirmAction("Cancel this request?", "Cancel request")) store.run(`/requests/${r._id}/cancel`, { method: "PATCH" });
             }}>Cancel request</Button>
           )}
         </div>

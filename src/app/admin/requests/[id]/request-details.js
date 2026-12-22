@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmAction } from "@/lib/confirm";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { DataState } from "@/components/data-state";
@@ -26,7 +27,7 @@ export function RequestDetails() {
     store.run(`${path}/${action}`, { method: "PATCH", body: Object.fromEntries(new FormData(event.currentTarget)) });
   }
   async function remove() {
-    if (!window.confirm("Delete this request permanently?")) return;
+    if (!(await confirmAction("Delete this request permanently?", "Delete"))) return;
     try {
       await api(path, { method: "DELETE" });
       router.push("/admin/requests");
@@ -89,8 +90,8 @@ export function RequestDetails() {
         </div>
       )}
       {OPEN.includes(r.status) && (
-        <Button variant="outline" onClick={() => {
-          if (window.confirm("Cancel this request?")) store.run(`${path}/cancel`, { method: "PATCH" });
+        <Button variant="outline" onClick={async () => {
+          if (await confirmAction("Cancel this request?", "Cancel request")) store.run(`${path}/cancel`, { method: "PATCH" });
         }}>Cancel request</Button>
       )}
       {r.finalFee == null && r.paymentStatus !== "PAID" && (

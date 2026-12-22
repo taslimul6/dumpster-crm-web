@@ -1,5 +1,7 @@
 "use client";
 
+import { usePages } from "@/components/use-pages";
+import { confirmAction } from "@/lib/confirm";
 import { useState } from "react";
 import { DataState } from "@/components/data-state";
 import { Field } from "@/components/field";
@@ -26,6 +28,8 @@ export function Areas() {
     }
   }
 
+  const paged = usePages(store.items, (a) => `${a.name} ${a.city}`);
+
   return (
     <>
       <h1 className="text-2xl font-bold">Collection areas</h1>
@@ -42,9 +46,10 @@ export function Areas() {
         </div>
       </form>
       <Message message={store.message} />
+      {paged.search}
       <DataState store={store} />
       <ul className="space-y-2">
-        {store.items?.map((a) => (
+        {paged.rows.map((a) => (
           <li key={a._id} className="flex flex-wrap items-center gap-3 rounded-xl border p-3 text-sm">
             <div className="flex-1">
               <p className="font-semibold">{a.name}, {a.city}</p>
@@ -55,12 +60,13 @@ export function Areas() {
               {a.active ? "Deactivate" : "Activate"}
             </Button>
             <Button size="sm" variant="outline" onClick={() => setEditing(a)}>Edit</Button>
-            <Button size="sm" variant="ghost" className="text-destructive" onClick={() => {
-              if (window.confirm(`Delete ${a.name}?`)) store.send(`/admin/areas/${a._id}`, "DELETE");
+            <Button size="sm" variant="ghost" className="text-destructive" onClick={async () => {
+              if (await confirmAction(`Delete ${a.name}?`, "Delete")) store.send(`/admin/areas/${a._id}`, "DELETE");
             }}>Delete</Button>
           </li>
         ))}
       </ul>
+      {paged.pager}
     </>
   );
 }
