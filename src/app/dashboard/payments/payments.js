@@ -1,5 +1,6 @@
 "use client";
 
+import { usePages } from "@/components/use-pages";
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -24,9 +25,12 @@ export function Payments() {
   const transaction = useSearchParams().get("transaction");
   const result = payments.items?.find((p) => p.transactionId === transaction);
 
+  const paged = usePages(payments.items, (p) => `${p.requestNumber} ${p.transactionId} ${p.status}`);
+
   return (
     <>
       <h1 className="text-2xl font-bold">Payment history</h1>
+      {paged.search}
       <DataState store={payments} />
       {result && (
         <p role="status" className="rounded-xl border p-4 text-sm">
@@ -42,7 +46,7 @@ export function Payments() {
               <tr>{["Request", "Transaction ID", "Amount", "Method", "Date", "Status", ""].map((h) => <th key={h} className="p-3">{h}</th>)}</tr>
             </thead>
             <tbody>
-              {payments.items.map((p) => (
+              {paged.rows.map((p) => (
                 <tr key={p.transactionId} className="border-t">
                   <td data-label="Request" className="p-3">{p.requestNumber}</td>
                   <td data-label="Transaction ID" className="p-3">{p.transactionId}</td>
@@ -67,6 +71,7 @@ export function Payments() {
           <Button variant="ghost" size="sm" className="mt-2" onClick={() => setOpen(null)}>Close</Button>
         </section>
       )}
+      {paged.pager}
     </>
   );
 }

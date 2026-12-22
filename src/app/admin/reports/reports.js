@@ -1,5 +1,6 @@
 "use client";
 
+import { usePages } from "@/components/use-pages";
 import { DataState } from "@/components/data-state";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
@@ -7,13 +8,16 @@ import { useApiData } from "@/lib/use-api-data";
 
 export function Reports() {
   const reports = useApiData("/admin/reports");
+  const paged = usePages(reports.items, (r) => `${r.location} ${r.description} ${r.userName}`);
+
   return (
     <>
       <h1 className="text-2xl font-bold">Dumping reports</h1>
+      {paged.search}
       <DataState store={reports} />
       {reports.items?.length === 0 && <p className="text-sm text-muted-foreground">No reports.</p>}
       <ul className="space-y-2">
-        {reports.items?.map((r) => (
+        {paged.rows.map((r) => (
           <li key={r._id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 text-sm">
             <div><strong>{r.location}</strong><p className="text-muted-foreground">{r.description} (by {r.userName})</p></div>
             {r.status === "open"
@@ -22,6 +26,7 @@ export function Reports() {
           </li>
         ))}
       </ul>
+      {paged.pager}
     </>
   );
 }

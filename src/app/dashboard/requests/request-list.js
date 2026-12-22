@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { DataState } from "@/components/data-state";
 import { Field } from "@/components/field";
+import { usePages } from "@/components/use-pages";
 import { RequestsTable } from "@/components/requests-table";
 import { STATUSES, statusLabel } from "@/lib/status";
 import { useApiData } from "@/lib/use-api-data";
@@ -15,6 +16,8 @@ export function RequestList() {
   const shown = (requests.items || [])
     .filter((r) => r.requestNumber.toLowerCase().includes(search.trim().toLowerCase()) && (!status || r.status === status))
     .sort((a, b) => (order === "newest" ? 1 : -1) * b.createdAt.localeCompare(a.createdAt));
+
+  const paged = usePages(requests.items && shown);
 
   return (
     <>
@@ -31,7 +34,8 @@ export function RequestList() {
         </Field>
       </div>
       <DataState store={requests} />
-      {requests.items && (shown.length ? <RequestsTable requests={shown} /> : <p className="text-sm text-muted-foreground">No matching requests.</p>)}
+      {requests.items && (shown.length ? <RequestsTable requests={paged.rows} /> : <p className="text-sm text-muted-foreground">No matching requests.</p>)}
+      {paged.pager}
     </>
   );
 }
