@@ -19,7 +19,7 @@ export async function proxy(request) {
 
   const home = homeFor(session.user.role);
   if (!area) return go(home); // signed-in users do not need /login or /register
-  if (session.user.role !== area[1] || pathname !== home) return go(home);
+  if (session.user.role !== area[1]) return go(home);
   return NextResponse.next();
 }
 
