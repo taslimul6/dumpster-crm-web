@@ -6,6 +6,7 @@ import { Protected } from "@/components/protected";
 import { SortingForm } from "@/components/sorting-form";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
+import { CANCELLABLE, STATUSES, statusLabel } from "@/lib/status";
 import { useApiData } from "@/lib/use-api-data";
 import { useCategories } from "@/lib/use-categories";
 import { Operators } from "./operators";
@@ -16,7 +17,7 @@ function ScheduleForm({ request, operators, run }) {
     <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => {
       e.preventDefault();
       const operatorId = new FormData(e.currentTarget).get("operatorId");
-      run(`/admin/requests/${request._id}`, { method: "PATCH", body: { status: "scheduled", operatorId } });
+      run(`/admin/requests/${request._id}`, { method: "PATCH", body: { status: "SCHEDULED", operatorId } });
     }}>
       <Field label="Operator" name="operatorId" as="select" required>
         {operators.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
@@ -31,9 +32,9 @@ function Content() {
   const reports = useApiData("/admin/reports");
   const { nameOf } = useCategories();
   const operators = useApiData("/admin/operators");
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState("");
   const list = requests.items || [];
-  const shown = list.filter((r) => filter === "all" || r.status === filter);
+  const shown = list.filter((r) => !filter || r.status === filter);
   const totals = {};
   for (const s of list.flatMap((r) => r.sorting)) {
     totals[s.category] ??= { recycled: 0, disposed: 0 };
@@ -48,10 +49,10 @@ function Content() {
       {(requests.error || reports.error) && <p role="alert" className="text-destructive">{requests.error || reports.error}</p>}
 
       <div className="grid gap-4 sm:grid-cols-4">
-        {["pending", "scheduled", "collected", "sorted"].map((s) => (
+        {["REQUESTED", "SCHEDULED", "COLLECTED", "SORTED"].map((s) => (
           <div key={s} className="rounded-xl border p-4">
             <p className="text-2xl font-bold text-primary">{count(s)}</p>
-            <p className="text-sm capitalize text-muted-foreground">{s}</p>
+            <p className="text-sm capitalize text-muted-foreground">{statusLabel(s)}</p>
           </div>
         ))}
       </div>
@@ -60,7 +61,8 @@ function Content() {
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
           <h2 className="text-lg font-semibold">Collection requests</h2>
           <Field label="Status" as="select" value={filter} onChange={(e) => setFilter(e.target.value)}>
-            {["all", "pending", "scheduled", "collected", "sorted", "cancelled"].map((s) => <option key={s}>{s}</option>)}
+            <option value="">all</option>
+            {STATUSES.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}
           </Field>
         </div>
         {requests.items && !shown.length && <p className="text-muted-foreground">Nothing here.</p>}
@@ -70,19 +72,19 @@ function Content() {
             return (
               <li key={r._id} className="space-y-2 rounded-xl border p-4 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <strong>{r.userName}</strong>
+                  <strong>{r.requestNumber} · {r.userName}</strong>
                   <StatusBadge status={r.status} />
                 </div>
                 <p>{r.categories.map(nameOf).join(", ")} · about {r.estimatedKg} kg</p>
-                <p className="text-muted-foreground">{r.pickupDate} · {r.timeSlot} · {r.address} · {r.phone}</p>
-                {r.notes && <p className="text-muted-foreground">Note: {r.notes}</p>}
+                <p className="text-muted-foreground">{r.pickupDate} · {r.timeSlot} · {r.address}, {r.area} · {r.phone}</p>
+                {r.instructions && <p className="text-muted-foreground">Note: {r.instructions}</p>}
                 {r.collector && <p>Operator: {r.collector}</p>}
-                {r.status === "pending" && <ScheduleForm request={r} operators={operators.items || []} run={requests.run} />}
-                {r.status === "scheduled" && <Button onClick={() => update("collected")}>Mark collected</Button>}
-                {r.status === "collected" && <SortingForm request={r}
+                {r.status === "REQUESTED" && <Button onClick={() => update("APPROVED")}>Approve</Button>}
+                {r.status === "APPROVED" && <ScheduleForm request={r} operators={operators.items || []} run={requests.run} />}
+                {r.status === "COLLECTED" && <SortingForm request={r}
                     onSave={(items) => requests.run(`/admin/requests/${r._id}/sorting`, { method: "POST", body: { items } })} />}
-                {["pending", "scheduled"].includes(r.status) && (
-                  <Button variant="outline" size="sm" onClick={() => update("cancelled")}>Cancel request</Button>
+                {CANCELLABLE.includes(r.status) && (
+                  <Button variant="outline" size="sm" onClick={() => update("CANCELLED")}>Cancel request</Button>
                 )}
               </li>
             );
