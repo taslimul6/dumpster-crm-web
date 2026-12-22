@@ -3,13 +3,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 
-// Loads a list from the API and exposes `run` for actions that should reload it.
+// Loads data from the API and exposes `run` for actions that should reload it.
 export function useApiData(path) {
   const [items, setItems] = useState(null);
   const [error, setError] = useState("");
 
   const reload = useCallback(
-    () => api(path).then(setItems).catch((err) => setError(err.message)),
+    () => api(path).then((data) => { setItems(data); }).catch((err) => setError(err.message)),
     [path],
   );
 
