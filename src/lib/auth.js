@@ -28,6 +28,18 @@ export const auth = betterAuth({
       role: { type: "string", required: false, defaultValue: "customer", input: false },
       phone: { type: "string", required: false },
       address: { type: "string", required: false },
+      active: { type: "boolean", required: false, defaultValue: true, input: false },
+    },
+  },
+  databaseHooks: {
+    session: {
+      create: {
+        // Deactivated accounts cannot sign in.
+        before: async (session, ctx) => {
+          const user = await ctx?.context.internalAdapter.findUserById(session.userId);
+          if (user?.active === false) throw new APIError("FORBIDDEN", { message: "Your account is deactivated." });
+        },
+      },
     },
   },
   hooks: {
