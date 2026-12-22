@@ -116,7 +116,7 @@ export function Manage() {
         </tbody>
       </table>
 
-      {["ASSIGNED", "SCHEDULED"].includes(r.status) && <ScheduleForm request={r} onSave={(body) => patch("schedule", body)} />}
+      {["APPROVED", "SCHEDULED"].includes(r.status) && <ScheduleForm request={r} onSave={(body) => patch("schedule", body)} />}
       {r.status === "SCHEDULED" && <CollectForm request={r} onSave={(body) => patch("collect", body)} />}
       {r.finalFee != null && (
         <section className="space-y-2 rounded-xl border p-4 text-sm">
