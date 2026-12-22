@@ -1,21 +1,26 @@
-// Simple horizontal bars. `data` is [label, value] pairs.
+"use client";
+
+import { Bar, BarChart as Chart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+
+// Horizontal bars drawn with Recharts. `data` is [label, value] pairs.
 export function BarChart({ title, data, unit = "" }) {
-  const max = Math.max(...data.map(([, v]) => v), 1);
+  const rows = data.map(([label, value]) => ({ label, value: Math.round(value * 10) / 10 }));
   return (
-    <figure className="rounded-xl border p-4">
+    <figure className="min-w-0 rounded-xl border p-4">
       <figcaption className="mb-3 font-semibold">{title}</figcaption>
-      {!data.length && <p className="text-sm text-muted-foreground">No data yet.</p>}
-      <ul className="space-y-2 text-sm">
-        {data.map(([label, value]) => (
-          <li key={label} className="grid grid-cols-[9rem_1fr_4rem] items-center gap-2">
-            <span className="truncate capitalize">{label}</span>
-            <span className="h-3 rounded-full bg-muted" aria-hidden>
-              <span className="block h-full rounded-full bg-primary" style={{ width: `${(value / max) * 100}%` }} />
-            </span>
-            <span className="text-right tabular-nums">{Math.round(value * 10) / 10}{unit}</span>
-          </li>
-        ))}
-      </ul>
+      {!rows.length ? (
+        <p className="text-sm text-muted-foreground">No data yet.</p>
+      ) : (
+        <ResponsiveContainer width="100%" height={rows.length * 34 + 40}>
+          <Chart data={rows} layout="vertical" margin={{ left: 0, right: 12 }}>
+            <CartesianGrid horizontal={false} strokeDasharray="3 3" />
+            <XAxis type="number" tick={{ fontSize: 12 }} />
+            <YAxis type="category" dataKey="label" width={110} tick={{ fontSize: 12 }} />
+            <Tooltip formatter={(value) => [`${value}${unit}`, "Value"]} />
+            <Bar dataKey="value" fill="var(--primary)" radius={[0, 4, 4, 0]} />
+          </Chart>
+        </ResponsiveContainer>
+      )}
     </figure>
   );
 }

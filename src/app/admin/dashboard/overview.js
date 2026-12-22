@@ -35,7 +35,21 @@ export function Overview() {
         <BarChart title="Waste category distribution" data={data.categories} />
         <BarChart title="Recycled vs non-recycled" data={data.recycling} unit=" kg" />
         <BarChart title="Request status distribution" data={data.statuses.map(([s, v]) => [statusLabel(s), v])} />
+        <BarChart title="Collected waste by category" data={data.categoryKg} unit=" kg" />
+        <BarChart title="Monthly waste collection" data={data.monthlyKg.map(([m, v]) => [month(m), v])} unit=" kg" />
+        <BarChart title="Area-wise collected waste" data={data.areas.map((a) => [a.name, a.kg])} unit=" kg" />
+        <BarChart title="Area-wise requests" data={data.areas.map((a) => [a.name, a.requests])} />
+        <BarChart title="Recycling center performance (recyclable)" data={data.centers.map((c) => [c.name, c.recyclableKg])} unit=" kg" />
       </div>
+      <section className="rounded-xl border p-4 text-sm">
+        <h2 className="mb-2 font-semibold">Recycling center details</h2>
+        {!data.centers.length && <p className="text-muted-foreground">No data yet.</p>}
+        <ul className="space-y-1">
+          {data.centers.map((c) => (
+            <li key={c.name}><strong>{c.name}</strong>: {c.jobs} processed entries, {c.recyclableKg} kg recyclable, {c.nonRecyclableKg} kg non-recyclable</li>
+          ))}
+        </ul>
+      </section>
     </>
   );
 }
