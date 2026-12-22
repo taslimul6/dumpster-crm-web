@@ -5,6 +5,15 @@ import { Logo } from "@/components/logo";
 import { getCategories } from "@/lib/categories";
 import { navLinks, site } from "@/lib/data";
 
+// The current X logo.
+function XLogo() {
+  return (
+    <svg viewBox="0 0 24 24" role="img" aria-label="X" className="mt-0.5 size-4 fill-current">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24h-6.657l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
+
 function Column({ title, children }) {
   return (
     <div>
@@ -50,7 +59,7 @@ export function Footer() {
             <a href={`tel:${site.phone.replace(/[^+\d]/g, "")}`} className="hover:text-primary">{site.phone}</a></li>
           <li className="flex flex-wrap gap-3 pt-2">
             {site.socials.map((s) => (
-              <a key={s.label} href={s.href} target="_blank" rel="noreferrer" className="hover:text-primary">{s.label}</a>
+              <a key={s.label} href={s.href} target="_blank" rel="noreferrer" className="hover:text-primary">{s.label === "X" ? <XLogo /> : s.label}</a>
             ))}
           </li>
         </Column>
