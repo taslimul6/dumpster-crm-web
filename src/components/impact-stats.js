@@ -15,7 +15,7 @@ export function ImpactStats() {
       .catch(() => {});
   }, []);
 
-  if (!stats) return null;
+  if (!stats) return <p className="text-center text-muted-foreground">Totals are not available right now.</p>;
   const sum = (key) => Math.round(stats.byCategory.reduce((total, c) => total + c[key], 0));
   const items = [
     ["Pickup requests", stats.totalRequests],
@@ -23,7 +23,7 @@ export function ImpactStats() {
     ["Kg safely disposed", sum("disposedKg")],
   ];
   return (
-    <section className="mx-auto grid max-w-6xl gap-4 px-4 py-10 text-center sm:grid-cols-3">
+    <section className="grid gap-4 text-center sm:grid-cols-3">
       {items.map(([label, value]) => (
         <div key={label}>
           <p className="text-3xl font-bold text-primary">{value.toLocaleString("en-US")}</p>
