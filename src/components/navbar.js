@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -13,7 +13,6 @@ import { homeFor } from "@/lib/roles";
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const router = useRouter();
   const { data: session } = authClient.useSession();
   const user = session?.user;
   const close = () => setOpen(false);
@@ -21,7 +20,8 @@ export function Navbar() {
   async function logout() {
     await authClient.signOut();
     close();
-    router.push("/");
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/"); // full load, so protected pages do not redirect first
   }
 
   const links = navLinks.map((link) => {
