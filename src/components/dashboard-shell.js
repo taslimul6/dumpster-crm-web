@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Avatar } from "@/components/avatar";
 import { Notifications } from "@/components/notifications";
 import { Protected } from "@/components/protected";
 
@@ -15,13 +16,13 @@ export function Shell({ role, links, children }) {
           <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 lg:flex-row lg:items-start">
             <aside className="rounded-2xl border bg-card p-3 shadow-sm lg:sticky lg:top-20 lg:w-60 lg:shrink-0">
               <div className="mb-3 flex items-center gap-3 border-b px-2 pb-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary font-bold uppercase text-primary-foreground">{user.name.charAt(0)}</span>
+                <Avatar user={user} />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold">{user.name}</p>
                   <p className="truncate text-xs text-muted-foreground">{user.email}</p>
                 </div>
               </div>
-              <nav aria-label="Dashboard" className="flex gap-1 overflow-x-auto lg:flex-col">
+              <nav aria-label="Dashboard" className="flex flex-wrap gap-1 lg:flex-col">
                 {links.map(([href, label, Icon]) => {
                   const active = href.endsWith("/dashboard") ? pathname === href : pathname.startsWith(href);
                   return (

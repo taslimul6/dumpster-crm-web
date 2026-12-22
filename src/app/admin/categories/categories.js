@@ -40,7 +40,7 @@ function CategoryForm({ category, onSave, onCancel }) {
       <Field label="Description" name="description" required maxLength={300} defaultValue={category?.description} className="sm:col-span-2" />
       <Field label="Accepted examples (comma separated)" name="examples" defaultValue={category?.examples?.join(", ")} />
       <Field label="Reward points per recycled kg" name="points" type="number" min="0" defaultValue={category?.points ?? 0} />
-      <Field label={category ? "New image (optional)" : "Category image"} type="file" accept="image/*" required={!category && !image}
+      <Field label={category ? "New image (optional)" : "Category image"} type="file" accept="image/jpeg,image/png,image/webp" required={!category && !image}
         onChange={(e) => choose(e.target.files[0])} />
       <label className="flex items-center gap-2 text-sm font-medium">
         <input type="checkbox" name="active" defaultChecked={category ? category.active : true} className="accent-primary" />Active

@@ -1,6 +1,7 @@
 // Shrinks a chosen photo to a small JPEG data URL before it is sent.
 export async function shrinkImage(file) {
-  if (!file.type.startsWith("image/")) throw new Error("Choose an image file.");
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Choose a JPG, PNG or WebP image.");
+  if (file.size > 5 * 1024 * 1024) throw new Error("The image must be 5 MB or smaller.");
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, 800 / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");

@@ -108,7 +108,7 @@ export function RequestForm() {
             <legend className="px-1 font-semibold">{c.name}</legend>
             <Field label="Estimated weight (kg)" type="number" min="0.1" max="10000" step="0.1" required
               value={items[c.slug].estimatedKg} onChange={(e) => setItem(c.slug, { estimatedKg: e.target.value })} />
-            <Field label="Waste image (optional)" type="file" accept="image/*" onChange={(e) => choose(c.slug, e.target.files[0])} />
+            <Field label="Waste image (optional)" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => choose(c.slug, e.target.files[0])} />
             <Field label="Description (optional)" maxLength={300} className="sm:col-span-2"
               value={items[c.slug].description} onChange={(e) => setItem(c.slug, { description: e.target.value })} />
             {items[c.slug].image && <Image src={items[c.slug].image} alt={`${c.name} photo`} width={160} height={120} unoptimized className="rounded-lg" />}

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { DataState } from "@/components/data-state";
@@ -27,6 +28,7 @@ export function OperatorDetails() {
         <h1 className="text-2xl font-bold">{o.name}</h1>
         <StatusBadge status={o.active ? "ACTIVE" : "INACTIVE"} />
       </div>
+      {o.image && <Image src={o.image} alt={`${o.name} photo`} width={80} height={80} unoptimized className="size-20 rounded-full object-cover" />}
       <p className="text-sm text-muted-foreground">{o.email}</p>
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard label="Assigned requests" value={o.stats.assigned} />
