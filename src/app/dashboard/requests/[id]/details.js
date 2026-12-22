@@ -1,21 +1,21 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import { DataState } from "@/components/data-state";
-import { Field } from "@/components/field";
+import { PayNow } from "@/components/pay-now";
 import { RecyclingList } from "@/components/recycling-list";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { CANCELLABLE, date, SLOT_LABELS, statusLabel, STATUSES, taka } from "@/lib/status";
 import { useApiData } from "@/lib/use-api-data";
 
-const FLOW = STATUSES.filter((s) => s !== "CANCELLED");
+const FLOW = STATUSES.filter((s) => !["CANCELLED", "REJECTED"].includes(s));
 
 function Timeline({ request }) {
   const reached = new Map(request.history.map((h) => [h.status, h.at]));
-  const steps = request.status === "CANCELLED" ? [...FLOW.filter((s) => reached.has(s)), "CANCELLED"] : FLOW;
+  const ended = ["CANCELLED", "REJECTED"].includes(request.status);
+  const steps = ended ? [...FLOW.filter((s) => reached.has(s)), request.status] : FLOW;
   return (
     <ol className="space-y-0 border-l-2 pl-4">
       {steps.map((s) => (
@@ -32,7 +32,6 @@ function Timeline({ request }) {
 export function Details() {
   const { id } = useParams();
   const store = useApiData(`/requests/${encodeURIComponent(id)}`);
-  const [method, setMethod] = useState("Cash");
   const r = store.items;
   if (!r) return <DataState store={store} />;
 
@@ -47,6 +46,7 @@ export function Details() {
     ["Estimated collection fee", taka(r.estimatedFee)],
     ["Final collection fee", r.finalFee != null ? taka(r.finalFee) : "After collection"],
     ["Collection notes", r.collectionNotes || "—"],
+    ...(r.rejectionReason ? [["Rejection reason", r.rejectionReason]] : []),
   ];
 
   return (
@@ -82,16 +82,7 @@ export function Details() {
               </>
             ) : <p className="text-sm text-muted-foreground">Available after payment, once your waste is processed.</p>}
           </section>
-          {r.status === "AWAITING_PAYMENT" && (
-            <section className="space-y-3 rounded-xl border p-4">
-              <h2 className="font-semibold">Pay {taka(r.finalFee)}</h2>
-              <p className="text-sm text-muted-foreground">Demo payment: no real money is charged.</p>
-              <Field label="Payment method" as="select" value={method} onChange={(e) => setMethod(e.target.value)}>
-                {["Cash", "bKash (demo)", "Card (demo)"].map((m) => <option key={m}>{m}</option>)}
-              </Field>
-              <Button onClick={() => store.run("/payments", { method: "POST", body: { requestId: r._id, method } })}>Pay now</Button>
-            </section>
-          )}
+          {r.status === "AWAITING_PAYMENT" && <PayNow request={r} />}
           {CANCELLABLE.includes(r.status) && (
             <Button variant="outline" onClick={() => {
               if (window.confirm("Cancel this request?")) store.run(`/requests/${r._id}/cancel`, { method: "PATCH" });
