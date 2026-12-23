@@ -4,6 +4,7 @@ import { createAuthMiddleware, APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
+import { PHONE_PATTERN } from "@/lib/roles";
 
 // The placeholder keeps `next build` working before MONGODB_URI is set; queries need a real one.
 const client = new MongoClient(process.env.MONGODB_URI || "mongodb://127.0.0.1:27017", {
@@ -11,22 +12,34 @@ const client = new MongoClient(process.env.MONGODB_URI || "mongodb://127.0.0.1:2
 });
 const db = client.db(process.env.MONGODB_DB || "dumpster");
 
+const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env;
+
 export const auth = betterAuth({
   // Transactions need a replica set, so leave the client out to support a plain local MongoDB.
   database: mongodbAdapter(db),
   emailAndPassword: { enabled: true, minPasswordLength: 8 },
+  socialProviders:
+    GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET
+      ? { google: { clientId: GOOGLE_CLIENT_ID, clientSecret: GOOGLE_CLIENT_SECRET } }
+      : {},
   user: {
     additionalFields: {
-      role: { type: "string", required: false, defaultValue: "household", input: true },
+      // `input: false` means no sign-up or profile update can set the role.
+      role: { type: "string", required: false, defaultValue: "customer", input: false },
+      phone: { type: "string", required: false },
     },
   },
   hooks: {
-    // People may only pick household or business. Admins are set with `npm run make-admin`.
     before: createAuthMiddleware(async (ctx) => {
-      if (!["/sign-up/email", "/update-user"].includes(ctx.path)) return;
-      const role = ctx.body?.role;
-      const allowed = role === undefined || (ctx.path === "/sign-up/email" && ["household", "business"].includes(role));
-      if (!allowed) throw new APIError("BAD_REQUEST", { message: "Invalid account type." });
+      const signUp = ctx.path === "/sign-up/email";
+      if (!signUp && ctx.path !== "/update-user") return;
+      const { name, phone } = ctx.body || {};
+      if ((signUp || name !== undefined) && !String(name || "").trim()) {
+        throw new APIError("BAD_REQUEST", { message: "Full name is required." });
+      }
+      if ((signUp || phone !== undefined) && !PHONE_PATTERN.test(String(phone || ""))) {
+        throw new APIError("BAD_REQUEST", { message: "Enter a valid phone number." });
+      }
     }),
   },
   plugins: [
