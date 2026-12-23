@@ -30,7 +30,7 @@ async function Details({ params }) {
           {category.tip && <p><strong>Preparation tip:</strong> {category.tip}</p>}
           {category.pricePerKg != null && <p><strong>Collection price:</strong> ৳{category.pricePerKg} per kg</p>}
           <p><strong>Reward:</strong> {category.points ? `${category.points} points per recycled kg` : "Collected for safe disposal"}</p>
-          <Link href="/dashboard" className={buttonVariants({ size: "lg" })}>Request Pickup</Link>
+          <Link href="/dashboard/request-pickup" className={buttonVariants({ size: "lg" })}>Request Pickup</Link>
         </div>
       </div>
     </>

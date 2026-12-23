@@ -69,7 +69,7 @@ export default function Home() {
               Households and businesses can book pickups, track every request and help keep waste out of streets and waterways.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
-              <Link href="/dashboard" className={buttonVariants({ size: "lg" })}>Request Waste Pickup</Link>
+              <Link href="/dashboard/request-pickup" className={buttonVariants({ size: "lg" })}>Request Waste Pickup</Link>
               <Link href="/services" className={buttonVariants({ size: "lg", variant: "outline" })}>Explore Services</Link>
             </div>
           </div>

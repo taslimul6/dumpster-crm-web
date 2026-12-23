@@ -12,7 +12,7 @@ export default function WasteCategories() {
       <div className="mx-auto max-w-6xl px-4 py-12">
         <CategoryGrid detailed />
         <div className="mt-10 text-center">
-          <Link href="/dashboard" className={buttonVariants({ size: "lg" })}>Request Pickup</Link>
+          <Link href="/dashboard/request-pickup" className={buttonVariants({ size: "lg" })}>Request Pickup</Link>
         </div>
       </div>
     </>

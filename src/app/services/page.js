@@ -14,7 +14,7 @@ export default function Services() {
       <div className="mx-auto max-w-6xl px-4 py-12">
         <ServiceGrid />
         <div className="mt-10 text-center">
-          <Link href="/dashboard" className={buttonVariants({ size: "lg" })}>Request Pickup</Link>
+          <Link href="/dashboard/request-pickup" className={buttonVariants({ size: "lg" })}>Request Pickup</Link>
         </div>
       </div>
       <Section tinted title="Available collection services" text="We collect each of these waste categories.">

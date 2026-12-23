@@ -15,7 +15,7 @@ export async function proxy(request) {
   const area = AREAS.find(([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`));
   const go = (path) => NextResponse.redirect(new URL(path, request.url));
 
-  if (!session) return area ? go("/unauthorized") : NextResponse.next();
+  if (!session) return area ? go("/login") : NextResponse.next();
 
   if (!area) return go(homeFor(session.user.role)); // signed-in users do not need /login or /register
   if (session.user.role !== area[1]) return go("/access-denied");
