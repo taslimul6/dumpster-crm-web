@@ -3,44 +3,25 @@
 import { useState } from "react";
 import { Field } from "@/components/field";
 import { Protected } from "@/components/protected";
+import { SortingForm } from "@/components/sorting-form";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { categoryName } from "@/lib/data";
 import { useApiData } from "@/lib/use-api-data";
+import { Operators } from "./operators";
 
-function ScheduleForm({ request, run }) {
-  const [collector, setCollector] = useState("");
+function ScheduleForm({ request, operators, run }) {
+  if (!operators.length) return <p className="text-muted-foreground">Create an operator below to assign this request.</p>;
   return (
     <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => {
       e.preventDefault();
-      run(`/admin/requests/${request._id}`, { method: "PATCH", body: { status: "scheduled", collector } });
+      const operatorId = new FormData(e.currentTarget).get("operatorId");
+      run(`/admin/requests/${request._id}`, { method: "PATCH", body: { status: "scheduled", operatorId } });
     }}>
-      <Field label="Collector" value={collector} onChange={(e) => setCollector(e.target.value)} required maxLength={80} />
+      <Field label="Operator" name="operatorId" as="select" required>
+        {operators.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+      </Field>
       <Button type="submit">Assign and schedule</Button>
-    </form>
-  );
-}
-
-function SortingForm({ request, run }) {
-  function submit(event) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const items = request.categories.map((category) => ({
-      category,
-      recycledKg: data.get(`${category}-recycled`),
-      disposedKg: data.get(`${category}-disposed`),
-    }));
-    run(`/admin/requests/${request._id}/sorting`, { method: "POST", body: { items } });
-  }
-  return (
-    <form onSubmit={submit} className="space-y-2">
-      {request.categories.map((c) => (
-        <div key={c} className="grid max-w-lg grid-cols-2 gap-2">
-          <Field label={`${categoryName(c)}: recycled kg`} name={`${c}-recycled`} type="number" min="0" step="0.1" />
-          <Field label="Disposed kg" name={`${c}-disposed`} type="number" min="0" step="0.1" />
-        </div>
-      ))}
-      <Button type="submit">Save sorting</Button>
     </form>
   );
 }
@@ -48,6 +29,7 @@ function SortingForm({ request, run }) {
 function Content() {
   const requests = useApiData("/admin/requests");
   const reports = useApiData("/admin/reports");
+  const operators = useApiData("/admin/operators");
   const [filter, setFilter] = useState("all");
   const list = requests.items || [];
   const shown = list.filter((r) => filter === "all" || r.status === filter);
@@ -87,16 +69,17 @@ function Content() {
             return (
               <li key={r._id} className="space-y-2 rounded-xl border p-4 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <strong>{r.userName} <span className="font-normal capitalize text-muted-foreground">({r.customerType})</span></strong>
+                  <strong>{r.userName}</strong>
                   <StatusBadge status={r.status} />
                 </div>
                 <p>{r.categories.map(categoryName).join(", ")} · about {r.estimatedKg} kg</p>
                 <p className="text-muted-foreground">{r.pickupDate} · {r.timeSlot} · {r.address} · {r.phone}</p>
                 {r.notes && <p className="text-muted-foreground">Note: {r.notes}</p>}
-                {r.collector && <p>Collector: {r.collector}</p>}
-                {r.status === "pending" && <ScheduleForm request={r} run={requests.run} />}
+                {r.collector && <p>Operator: {r.collector}</p>}
+                {r.status === "pending" && <ScheduleForm request={r} operators={operators.items || []} run={requests.run} />}
                 {r.status === "scheduled" && <Button onClick={() => update("collected")}>Mark collected</Button>}
-                {r.status === "collected" && <SortingForm request={r} run={requests.run} />}
+                {r.status === "collected" && <SortingForm request={r}
+                    onSave={(items) => requests.run(`/admin/requests/${r._id}/sorting`, { method: "POST", body: { items } })} />}
                 {["pending", "scheduled"].includes(r.status) && (
                   <Button variant="outline" size="sm" onClick={() => update("cancelled")}>Cancel request</Button>
                 )}
@@ -105,6 +88,8 @@ function Content() {
           })}
         </ul>
       </section>
+
+      <Operators store={operators} />
 
       <section>
         <h2 className="mb-3 text-lg font-semibold">Recycling summary</h2>
@@ -142,5 +127,5 @@ function Content() {
 }
 
 export function AdminPanel() {
-  return <Protected admin>{() => <Content />}</Protected>;
+  return <Protected role="admin">{() => <Content />}</Protected>;
 }

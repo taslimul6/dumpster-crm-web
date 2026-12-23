@@ -29,5 +29,5 @@ export function useApiData(path) {
     }
   }
 
-  return { items, error, run };
+  return { items, error, run, reload };
 }
