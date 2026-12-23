@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { ProfileMenu } from "@/components/profile-menu";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { navLinks } from "@/lib/data";
@@ -39,7 +40,7 @@ export function Navbar() {
       <Link href={homeFor(user.role)} onClick={close} className={buttonVariants({ variant: "outline" })}>
         Dashboard
       </Link>
-      <Button onClick={logout}>Log out</Button>
+      <ProfileMenu user={user} onNavigate={close} onLogout={logout} />
     </>
   ) : (
     <>
