@@ -17,7 +17,7 @@ export function Overview() {
   const list = requests.items || [];
   const count = (...statuses) => list.filter((r) => statuses.includes(r.status)).length;
   const kg = list.reduce((sum, r) => sum + (r.actualKg || 0), 0);
-  const paid = (payments.items || []).reduce((sum, p) => sum + p.amount, 0);
+  const paid = (payments.items || []).filter((p) => p.status === "PAID").reduce((sum, p) => sum + p.amount, 0);
 
   return (
     <>
