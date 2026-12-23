@@ -3,13 +3,14 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { homeFor } from "@/lib/roles";
 
-// Client-side redirect only; the API enforces access on every request.
-export function Protected({ admin = false, children }) {
+// Client-side fallback (for example after logging out in another tab). proxy.js and the API enforce access.
+export function Protected({ role, children }) {
   const router = useRouter();
   const { data, isPending } = authClient.useSession();
   const user = data?.user;
-  const redirect = isPending ? null : !user ? "/login" : admin && user.role !== "admin" ? "/dashboard" : null;
+  const redirect = isPending ? null : !user ? "/login" : user.role !== role ? homeFor(user.role) : null;
 
   useEffect(() => {
     if (redirect) router.replace(redirect);

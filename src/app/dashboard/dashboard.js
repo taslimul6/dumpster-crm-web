@@ -36,7 +36,7 @@ function Content({ user }) {
     <div className="mx-auto max-w-6xl space-y-10 px-4 py-10">
       <div>
         <h1 className="text-2xl font-bold">Hello, {user.name}</h1>
-        <p className="text-sm capitalize text-muted-foreground">{user.role} account</p>
+        <p className="text-sm text-muted-foreground">Customer account</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           {[["Requests", list.length], ["Kg recycled", recycled.toFixed(1)], ["Reward points", points]].map(([label, value]) => (
             <div key={label} className="rounded-xl border p-4">
@@ -64,7 +64,7 @@ function Content({ user }) {
           </fieldset>
           <Field label="Pickup address" name="address" required maxLength={300} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Phone" name="phone" type="tel" required />
+            <Field label="Phone" name="phone" type="tel" defaultValue={user.phone || ""} required />
             <Field label="Estimated weight (kg)" name="estimatedKg" type="number" min="0.1" max="10000" step="0.1" required />
             <Field label="Pickup date" name="pickupDate" type="date" min={new Date().toISOString().slice(0, 10)} required />
             <Field label="Time slot" name="timeSlot" as="select" required>
@@ -106,7 +106,7 @@ function Content({ user }) {
                 <StatusBadge status={r.status} />
               </div>
               <p className="mt-1 text-muted-foreground">{r.pickupDate} · {r.timeSlot} · about {r.estimatedKg} kg · {r.address}</p>
-              {r.collector && <p>Collector: {r.collector}</p>}
+              {r.collector && <p>Operator: {r.collector}</p>}
               {r.status === "sorted" && <p className="text-primary">Earned {r.points} points</p>}
               {["pending", "scheduled"].includes(r.status) && (
                 <Button variant="outline" size="sm" className="mt-2"
@@ -123,5 +123,5 @@ function Content({ user }) {
 }
 
 export function Dashboard() {
-  return <Protected>{(user) => <Content user={user} />}</Protected>;
+  return <Protected role="customer">{(user) => <Content user={user} />}</Protected>;
 }

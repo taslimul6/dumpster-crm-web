@@ -8,6 +8,7 @@ import { Logo } from "@/components/logo";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { navLinks } from "@/lib/data";
+import { homeFor } from "@/lib/roles";
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
@@ -35,8 +36,8 @@ export function Navbar() {
 
   const account = user ? (
     <>
-      <Link href={user.role === "admin" ? "/admin" : "/dashboard"} onClick={close} className={buttonVariants({ variant: "outline" })}>
-        {user.role === "admin" ? "Admin panel" : "Dashboard"}
+      <Link href={homeFor(user.role)} onClick={close} className={buttonVariants({ variant: "outline" })}>
+        Dashboard
       </Link>
       <Button onClick={logout}>Log out</Button>
     </>
