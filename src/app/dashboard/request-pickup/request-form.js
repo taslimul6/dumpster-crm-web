@@ -95,7 +95,7 @@ export function RequestForm() {
             {categories.map((c) => (
               <label key={c.slug} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm ${items[c.slug] ? "border-primary bg-primary/5" : ""}`}>
                 <input type="checkbox" checked={!!items[c.slug]} onChange={() => toggle(c.slug)} className="accent-primary" />
-                <Image src={c.image} alt="" width={64} height={40} unoptimized className="rounded" />
+                <Image src={c.image} alt="" width={64} height={40} unoptimized className="aspect-[8/5] w-16 rounded object-cover" />
                 <span>{c.name}<span className="block text-muted-foreground">{taka(c.pricePerKg)}/kg</span></span>
               </label>
             ))}
@@ -122,7 +122,7 @@ export function RequestForm() {
               <option value="">Choose an area</option>
               {areas.items?.map((a) => <option key={a}>{a}</option>)}
             </Field>
-            <Field label="Phone" type="tel" required value={details.phone} onChange={set("phone")} />
+            <Field label="Phone" type="tel" required pattern="\+?[0-9 \-]{7,15}" title="7 to 15 digits" value={details.phone} onChange={set("phone")} />
             <Field label="Preferred pickup date" type="date" required min={new Date().toISOString().slice(0, 10)}
               value={info.pickupDate} onChange={set("pickupDate")} />
             <Field label="Preferred time slot" as="select" value={info.timeSlot} onChange={set("timeSlot")}>

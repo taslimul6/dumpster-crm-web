@@ -19,7 +19,7 @@ async function Details({ params }) {
       <PageHeader title={category.name} text={category.description} />
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-2">
         <Image src={category.image} alt={`${category.name} waste`} width={320} height={200} unoptimized
-          className="h-auto w-full rounded-2xl border" />
+          className="aspect-[8/5] w-full rounded-2xl border object-cover" />
         <div className="space-y-5">
           <div>
             <h2 className="font-semibold">What we accept</h2>

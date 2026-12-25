@@ -81,7 +81,7 @@ export function Categories() {
         {paged.rows.map((c) => (
           <li key={c._id} className="rounded-xl border p-3 text-sm">
             <div className="flex flex-wrap items-center gap-3">
-              <Image src={c.image} alt="" width={80} height={50} unoptimized className="rounded" />
+              <Image src={c.image} alt="" width={80} height={50} unoptimized className="aspect-[8/5] w-20 rounded object-cover" />
               <div className="flex-1">
                 <p className="font-semibold">{c.name} · {taka(c.pricePerKg)}/kg</p>
               </div>

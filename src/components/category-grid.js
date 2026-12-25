@@ -13,7 +13,7 @@ async function Cards({ detailed }) {
     <div className={`grid gap-5 sm:grid-cols-2 ${detailed ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
       {categories.map((c) => (
         <article key={c.slug} className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition hover:-translate-y-1 hover:shadow-lg">
-          <Image src={c.image} alt={`${c.name} waste`} width={320} height={200} unoptimized className="h-auto w-full" />
+          <Image src={c.image} alt={`${c.name} waste`} width={320} height={200} unoptimized className="aspect-[8/5] w-full object-cover" />
           <div className="flex flex-1 flex-col gap-2 p-5">
             <h3 className="font-semibold">{c.name}</h3>
             <p className="text-sm text-muted-foreground">{c.description}</p>
