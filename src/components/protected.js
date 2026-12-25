@@ -10,7 +10,7 @@ export function Protected({ role, children }) {
   const router = useRouter();
   const { data, isPending } = authClient.useSession();
   const user = data?.user;
-  const redirect = isPending ? null : !user ? "/unauthorized" : user.role !== role ? "/access-denied" : null;
+  const redirect = isPending ? null : !user ? "/login" : user.role !== role ? "/access-denied" : null;
 
   useEffect(() => {
     if (redirect) router.replace(redirect);

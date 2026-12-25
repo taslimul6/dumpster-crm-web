@@ -46,7 +46,12 @@ export const auth = betterAuth({
     before: createAuthMiddleware(async (ctx) => {
       const signUp = ctx.path === "/sign-up/email";
       if (!signUp && ctx.path !== "/update-user") return;
-      const { name, phone } = ctx.body || {};
+      const { name, phone, address, image } = ctx.body || {};
+      // Photos are saved only through the API, which checks their type and size.
+      if (image !== undefined) throw new APIError("BAD_REQUEST", { message: "Upload the photo from your dashboard." });
+      if (address !== undefined && String(address).length > 300) {
+        throw new APIError("BAD_REQUEST", { message: "The address is too long." });
+      }
       if ((signUp || name !== undefined) && !String(name || "").trim()) {
         throw new APIError("BAD_REQUEST", { message: "Full name is required." });
       }
