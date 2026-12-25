@@ -8,7 +8,7 @@ import { PHONE_PATTERN } from "@/lib/roles";
 
 // The placeholder keeps `next build` working before MONGODB_URI is set; queries need a real one.
 const client = new MongoClient(process.env.MONGODB_URI || "mongodb://127.0.0.1:27017", {
-  serverSelectionTimeoutMS: 5000,
+  serverSelectionTimeoutMS: 15000,
 });
 const db = client.db(process.env.MONGODB_DB || "dumpster");
 
@@ -44,6 +44,8 @@ export const auth = betterAuth({
   },
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
+      // A serverless instance whose first connection failed keeps a closed client, so reconnect here.
+      await client.connect();
       const signUp = ctx.path === "/sign-up/email";
       if (!signUp && ctx.path !== "/update-user") return;
       const { name, phone, address, image } = ctx.body || {};
