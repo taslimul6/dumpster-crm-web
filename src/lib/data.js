@@ -25,5 +25,5 @@ export const services = [
   { title: "Sorting and recycling", text: "Every load is weighed and sorted so recyclable material goes back into use." },
   { title: "E-waste and hazardous handling", text: "Electronics, batteries and chemicals are collected separately and handled with care." },
   { title: "Dumping reports", text: "Spotted waste dumped on a street or canal? Report it and our team follows up." },
-  { title: "Recycling reports", text: "See how much of each collection was recycled and how much could not be." },
+  { title: "Recycling rewards", text: "Earn points for every recycled kilogram and see the difference you make." },
 ];
