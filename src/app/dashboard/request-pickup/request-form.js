@@ -26,7 +26,8 @@ export function RequestForm() {
   const [created, setCreated] = useState(null);
 
   const selected = categories.filter((c) => items[c.slug]);
-  const fee = selected.reduce((sum, c) => sum + Number(items[c.slug].estimatedKg || 0) * (c.pricePerKg || 0), 0);
+  // The server applies the same minimum (server/src/fee.js).
+  const fee = Math.max(100, selected.reduce((sum, c) => sum + Number(items[c.slug].estimatedKg || 0) * (c.pricePerKg || 0), 0));
   const details = { ...info, phone: info.phone || session?.user.phone || "", address: info.address || session?.user.address || "" };
 
   const toggle = (slug) => setItems((all) => {
@@ -151,7 +152,7 @@ export function RequestForm() {
             <p className="text-lg font-bold">Estimated collection fee: {taka(fee)}</p>
             <p>{details.address}, {info.area}</p>
             <p>{date(info.pickupDate)}, {SLOT_LABELS[info.timeSlot]}</p>
-            <p className="text-muted-foreground">The final fee is based on the weight the operator records.</p>
+            <p className="text-muted-foreground">The final fee is based on the weight the operator records. The minimum collection fee is {taka(100)}.</p>
           </div>
         )}
 

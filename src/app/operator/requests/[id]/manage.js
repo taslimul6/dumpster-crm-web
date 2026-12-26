@@ -121,7 +121,7 @@ export function Manage() {
       {r.finalFee != null && (
         <section className="space-y-2 rounded-xl border p-4 text-sm">
           <p className="text-lg font-bold">Final fee: {taka(r.finalFee)}</p>
-          <p className="text-muted-foreground">Collected on {date(r.collectedDate)}. Calculated from actual weight and saved prices.</p>
+          <p className="text-muted-foreground">Collected on {date(r.collectedDate)}. Calculated from actual weight and saved prices, with a minimum of {taka(100)}.</p>
           {r.collectionNotes && <p>Notes: {r.collectionNotes}</p>}
           {r.proofImage && <Image src={r.proofImage} alt="Collection proof" width={240} height={180} unoptimized className="rounded-lg" />}
           {r.status === "COLLECTED" && <Button onClick={() => patch("confirm-fee")}>Confirm final amount</Button>}
